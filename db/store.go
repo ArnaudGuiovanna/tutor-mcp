@@ -2550,6 +2550,10 @@ func (s *Store) CreateAuthCodeForPrincipal(ctx context.Context, code string, pri
 		})
 	}
 	createdAt := time.Now().UTC()
+	// SQLite stores time.Time as text and compares expires_at as a string,
+	// so a code saved in the server's local zone looks expired against a
+	// UTC "now". Persist expiry in UTC so both sides compare in one zone.
+	expiresAt = expiresAt.UTC()
 	_, err = s.exec(ctx,
 		`INSERT INTO oauth_codes
 		    (code, tenant_id, user_id, membership_id, membership_version, learner_id,
